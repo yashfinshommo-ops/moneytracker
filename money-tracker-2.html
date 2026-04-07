@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Money Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1a10;
+    --surface: #122016;
+    --surface2: #1a2e1e;
+    --surface3: #213827;
+    --accent: #4ade80;
+    --accent2: #86efac;
+    --accent3: #bbf7d0;
+    --bkash: #e91e8c;
+    --bkash-light: #f472b6;
+    --cash: #f59e0b;
+    --cash-light: #fcd34d;
+    --red: #f87171;
+    --text: #e8f5e9;
+    --text2: #9dbfa3;
+    --text3: #5a7d61;
+    --border: #1e3a22;
+    --glow: rgba(74, 222, 128, 0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% -10%, rgba(74,222,128,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 110%, rgba(74,222,128,0.05) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 20px 16px 100px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    padding: 28px 0 24px;
+    position: relative;
+  }
+
+  .header-leaf {
+    font-size: 28px;
+    display: block;
+    margin-bottom: 6px;
+    animation: sway 4s ease-in-out infinite;
+  }
+
+  @keyframes sway {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    color: var(--accent3);
+    letter-spacing: 0.5px;
+    line-height: 1.2;
+  }
+
+  header p {
+    color: var(--text3);
+    font-size: 13px;
+    margin-top: 4px;
+    font-weight: 300;
+  }
+
+  /* Balance Cards */
+  .balance-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .balance-card {
+    border-radius: 18px;
+    padding: 18px 16px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+
+  .balance-card:active { transform: scale(0.97); }
+
+  .balance-card::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    opacity: 0.12;
+  }
+
+  .card-bkash {
+    background: linear-gradient(135deg, #2d0a1f 0%, #3d1028 100%);
+    border: 1px solid rgba(233,30,140,0.3);
+  }
+  .card-bkash::before { background: var(--bkash); }
+
+  .card-cash {
+    background: linear-gradient(135deg, #1f1500 0%, #2d1e00 100%);
+    border: 1px solid rgba(245,158,11,0.3);
+  }
+  .card-cash::before { background: var(--cash); }
+
+  .card-icon {
+    font-size: 22px;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .card-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .card-bkash .card-label { color: var(--bkash-light); }
+  .card-cash .card-label { color: var(--cash-light); }
+
+  .card-amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .card-bkash .card-amount { color: #fff; }
+  .card-cash .card-amount { color: #fff; }
+
+  .card-currency {
+    font-size: 12px;
+    font-weight: 400;
+    opacity: 0.7;
+    margin-left: 2px;
+  }
+
+  /* Total Card */
+  .total-card {
+    background: linear-gradient(135deg, var(--surface2), var(--surface3));
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .total-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, var(--glow), transparent);
+    animation: shimmer 3s ease-in-out infinite;
+  }
+
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  .total-label {
+    color: var(--text3);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .total-amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* Action Buttons */
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .action-btn {
+    border: none;
+    border-radius: 14px;
+    padding: 14px 8px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .action-btn:active { transform: scale(0.95); }
+
+  .action-btn .btn-icon { font-size: 20px; }
+
+  .btn-add-income {
+    background: linear-gradient(135deg, #134e22, #1e6b33);
+    border: 1px solid rgba(74,222,128,0.3);
+    color: var(--accent3);
+  }
+
+  .btn-add-expense {
+    background: linear-gradient(135deg, #3a1515, #4f1e1e);
+    border: 1px solid rgba(248,113,113,0.3);
+    color: #fca5a5;
+  }
+
+  .btn-set-balance {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text2);
+  }
+
+  /* Section Title */
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Transaction List */
+  .transactions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .tx-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: slideIn 0.3s ease-out;
+    position: relative;
+    overflow: hidden;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .tx-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 0 2px 2px 0;
+  }
+
+  .tx-income::before { background: var(--accent); }
+  .tx-expense::before { background: var(--red); }
+
+  .tx-emoji {
+    font-size: 22px;
+    min-width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface2);
+    border-radius: 10px;
+  }
+
+  .tx-info { flex: 1; min-width: 0; }
+
+  .tx-purpose {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tx-meta {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 2px;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .tx-source-badge {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+
+  .badge-bkash {
+    background: rgba(233,30,140,0.2);
+    color: var(--bkash-light);
+  }
+
+  .badge-cash {
+    background: rgba(245,158,11,0.15);
+    color: var(--cash-light);
+  }
+
+  .tx-amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: right;
+  }
+
+  .amount-income { color: var(--accent); }
+  .amount-expense { color: var(--red); }
+
+  .tx-delete {
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 4px;
+    border-radius: 6px;
+    transition: color 0.2s;
+    margin-left: 4px;
+  }
+  .tx-delete:hover { color: var(--red); }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text3);
+  }
+
+  .empty-state .empty-icon {
+    font-size: 40px;
+    margin-bottom: 12px;
+    display: block;
+    opacity: 0.5;
+  }
+
+  .empty-state p {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* Modal Overlay */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px 24px 0 0;
+    padding: 28px 24px 40px;
+    width: 100%;
+    max-width: 480px;
+    animation: slideUp 0.3s ease-out;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .modal-handle {
+    width: 36px; height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--accent3);
+    margin-bottom: 20px;
+  }
+
+  .form-group { margin-bottom: 16px; }
+
+  .form-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .form-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(74,222,128,0.1);
+  }
+
+  .form-input::placeholder { color: var(--text3); }
+
+  .source-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .source-btn {
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .source-btn.active-bkash {
+    background: rgba(233,30,140,0.2);
+    border-color: var(--bkash);
+    color: var(--bkash-light);
+  }
+
+  .source-btn.active-cash {
+    background: rgba(245,158,11,0.15);
+    border-color: var(--cash);
+    color: var(--cash-light);
+  }
+
+  .emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  .emoji-btn {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .emoji-btn.selected {
+    border-color: var(--accent);
+    background: rgba(74,222,128,0.15);
+    transform: scale(1.1);
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: all 0.2s;
+  }
+
+  .submit-btn:active { transform: scale(0.98); }
+
+  .submit-income {
+    background: linear-gradient(135deg, #166534, #15803d);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(74,222,128,0.2);
+  }
+
+  .submit-expense {
+    background: linear-gradient(135deg, #7f1d1d, #991b1b);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(248,113,113,0.2);
+  }
+
+  .submit-neutral {
+    background: linear-gradient(135deg, var(--surface2), var(--surface3));
+    color: var(--accent3);
+    border: 1px solid var(--border);
+  }
+
+  .cancel-btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    background: none;
+    color: var(--text3);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    margin-top: 8px;
+    border-radius: 10px;
+    transition: color 0.2s;
+  }
+
+  .cancel-btn:hover { color: var(--text2); }
+
+  /* Summary */
+  .summary-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .summary-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .summary-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+
+  .summary-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .summary-income .summary-value { color: var(--accent); }
+  .summary-expense .summary-value { color: var(--red); }
+
+  /* Report Section */
+  .report-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .report-tab {
+    flex: 1;
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text3);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .report-tab.active {
+    background: var(--surface3);
+    border-color: var(--accent);
+    color: var(--accent3);
+  }
+
+  .report-panel { display: none; }
+  .report-panel.active { display: block; }
+
+  .year-selector {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .year-nav {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    border-radius: 10px;
+    width: 34px; height: 34px;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .year-nav:hover { border-color: var(--accent); color: var(--accent); }
+
+  .year-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--accent3);
+  }
+
+  .month-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .month-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .month-card:hover { border-color: var(--accent); }
+
+  .month-card.has-data::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+
+  .month-card.current-month {
+    border-color: rgba(74,222,128,0.4);
+    background: rgba(74,222,128,0.05);
+  }
+
+  .month-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text2);
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  .month-card.current-month .month-name {
+    color: var(--accent);
+  }
+
+  .month-stats { display: flex; flex-direction: column; gap: 3px; }
+
+  .month-stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+  }
+
+  .month-stat-label { color: var(--text3); }
+  .month-stat-val { font-weight: 600; font-size: 12px; }
+  .stat-income { color: var(--accent); }
+  .stat-expense { color: var(--red); }
+  .stat-net-pos { color: var(--accent2); }
+  .stat-net-neg { color: var(--red); }
+
+  .month-empty { color: var(--text3); font-size: 11px; text-align: center; padding: 4px 0; }
+
+  /* Yearly summary */
+  .yearly-summary {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+
+  .yearly-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    color: var(--accent3);
+    margin-bottom: 14px;
+  }
+
+  .yearly-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .yearly-row:last-child { border-bottom: none; }
+
+  .yearly-row-label {
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .yearly-row-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .yearly-bar-wrap {
+    margin-top: 16px;
+  }
+
+  .yearly-bar-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .bar-month-name {
+    font-size: 11px;
+    color: var(--text3);
+    width: 28px;
+    flex-shrink: 0;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 8px;
+    background: var(--surface3);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.5s ease-out;
+  }
+
+  .bar-fill-expense { background: linear-gradient(90deg, #ef4444, #f87171); }
+  .bar-fill-income { background: linear-gradient(90deg, #16a34a, #4ade80); }
+
+  .bar-val {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text2);
+    width: 60px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .bar-toggle {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .bar-toggle-btn {
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text3);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .bar-toggle-btn.active-expense {
+    background: rgba(248,113,113,0.15);
+    border-color: var(--red);
+    color: #fca5a5;
+  }
+
+  .bar-toggle-btn.active-income {
+    background: rgba(74,222,128,0.1);
+    border-color: var(--accent);
+    color: var(--accent3);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface3);
+    border: 1px solid var(--accent);
+    color: var(--accent3);
+    padding: 10px 20px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 200;
+    opacity: 0;
+    transition: all 0.3s;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <span class="header-leaf">🌿</span>
+    <h1>My Money Tracker</h1>
+    <p id="current-date"></p>
+  </header>
+
+  <!-- Balance Cards -->
+  <div class="balance-grid">
+    <div class="balance-card card-bkash">
+      <span class="card-icon">📱</span>
+      <div class="card-label">bKash</div>
+      <div class="card-amount"><span id="bkash-balance">0</span><span class="card-currency">৳</span></div>
+    </div>
+    <div class="balance-card card-cash">
+      <span class="card-icon">💵</span>
+      <div class="card-label">Cash</div>
+      <div class="card-amount"><span id="cash-balance">0</span><span class="card-currency">৳</span></div>
+    </div>
+  </div>
+
+  <!-- Total -->
+  <div class="total-card">
+    <div>
+      <div class="total-label">Total Balance</div>
+    </div>
+    <div class="total-amount">৳ <span id="total-balance">0</span></div>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-bar">
+    <div class="summary-item summary-income">
+      <div class="summary-label">↑ Income</div>
+      <div class="summary-value">৳ <span id="total-income">0</span></div>
+    </div>
+    <div class="summary-item summary-expense">
+      <div class="summary-label">↓ Expenses</div>
+      <div class="summary-value">৳ <span id="total-expense">0</span></div>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="actions">
+    <button class="action-btn btn-add-income" onclick="openModal('income')">
+      <span class="btn-icon">💚</span>
+      Add Income
+    </button>
+    <button class="action-btn btn-add-expense" onclick="openModal('expense')">
+      <span class="btn-icon">🔴</span>
+      Add Expense
+    </button>
+    <button class="action-btn btn-set-balance" onclick="openModal('balance')">
+      <span class="btn-icon">⚙️</span>
+      Set Balance
+    </button>
+  </div>
+
+  <!-- Reports -->
+  <div class="section-title">Reports</div>
+  <div class="report-tabs">
+    <button class="report-tab active" onclick="switchReportTab('monthly')">📅 Monthly</button>
+    <button class="report-tab" onclick="switchReportTab('yearly')">📊 Yearly</button>
+  </div>
+
+  <!-- Monthly Panel -->
+  <div class="report-panel active" id="panel-monthly">
+    <div class="year-selector">
+      <button class="year-nav" onclick="changeYear(-1)">‹</button>
+      <div class="year-label" id="report-year-label">2025</div>
+      <button class="year-nav" onclick="changeYear(1)">›</button>
+    </div>
+    <div class="month-grid" id="month-grid"></div>
+  </div>
+
+  <!-- Yearly Panel -->
+  <div class="report-panel" id="panel-yearly">
+    <div class="yearly-summary" id="yearly-summary"></div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:16px;">
+      <div class="yearly-bar-label">Expense vs Income by Month</div>
+      <div class="bar-toggle">
+        <button class="bar-toggle-btn active-expense" id="btn-bar-expense" onclick="setBarMode('expense')">↓ Expense</button>
+        <button class="bar-toggle-btn" id="btn-bar-income" onclick="setBarMode('income')">↑ Income</button>
+      </div>
+      <div id="yearly-bars"></div>
+    </div>
+  </div>
+
+  <!-- Transactions -->
+  <div class="section-title">Transactions</div>
+  <div class="transactions" id="tx-list"></div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeIfOutside(event)">
+  <div class="modal" id="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title"></div>
+
+    <!-- Income/Expense Form -->
+    <div id="form-tx" style="display:none">
+      <div class="form-group">
+        <label class="form-label">Amount (৳)</label>
+        <input type="number" class="form-input" id="tx-amount" placeholder="0" inputmode="numeric">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Purpose / Note</label>
+        <input type="text" class="form-input" id="tx-purpose" placeholder="e.g. Groceries, Salary...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Source</label>
+        <div class="source-toggle">
+          <button class="source-btn" id="src-bkash" onclick="selectSource('bkash')">📱 bKash</button>
+          <button class="source-btn" id="src-cash" onclick="selectSource('cash')">💵 Cash</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Pick an Icon</label>
+        <div class="emoji-grid" id="emoji-grid"></div>
+      </div>
+      <button class="submit-btn" id="submit-tx" onclick="submitTransaction()"></button>
+      <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+    </div>
+
+    <!-- Set Balance Form -->
+    <div id="form-balance" style="display:none">
+      <div class="form-group">
+        <label class="form-label">bKash Balance (৳)</label>
+        <input type="number" class="form-input" id="set-bkash" placeholder="0" inputmode="numeric">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Cash Balance (৳)</label>
+        <input type="number" class="form-input" id="set-cash" placeholder="0" inputmode="numeric">
+      </div>
+      <button class="submit-btn submit-neutral" onclick="submitBalance()">Save Balance</button>
+      <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const EMOJIS = {
+    income: ['💰','💼','🏦','🎁','📦','🤝','💳','🧾','🏧','🎯','🌱','✨'],
+    expense: ['🍔','🛒','🚗','🏠','💊','📚','👕','☕','🎬','✈️','⚡','📱']
+  };
+
+  let state = {
+    bkash: 0,
+    cash: 0,
+    transactions: [],
+    nextId: 1
+  };
+
+  let currentMode = 'income';
+  let selectedSource = 'bkash';
+  let selectedEmoji = '';
+
+  // Load from localStorage
+  function loadState() {
+    try {
+      const saved = localStorage.getItem('moneyTrackerState');
+      if (saved) state = JSON.parse(saved);
+    } catch(e) {}
+  }
+
+  function saveState() {
+    localStorage.setItem('moneyTrackerState', JSON.stringify(state));
+  }
+
+  function formatNum(n) {
+    return Math.round(n).toLocaleString('en-IN');
+  }
+
+  function render() {
+    document.getElementById('bkash-balance').textContent = formatNum(state.bkash);
+    document.getElementById('cash-balance').textContent = formatNum(state.cash);
+    document.getElementById('total-balance').textContent = formatNum(state.bkash + state.cash);
+
+    const income = state.transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+    const expense = state.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+    document.getElementById('total-income').textContent = formatNum(income);
+    document.getElementById('total-expense').textContent = formatNum(expense);
+
+    const list = document.getElementById('tx-list');
+    const sorted = [...state.transactions].reverse();
+
+    if (sorted.length === 0) {
+      list.innerHTML = `<div class="empty-state">
+        <span class="empty-icon">🌿</span>
+        <p>No transactions yet.<br>Add income or expense to get started!</p>
+      </div>`;
+      return;
+    }
+
+    list.innerHTML = sorted.map(tx => `
+      <div class="tx-item tx-${tx.type}">
+        <div class="tx-emoji">${tx.emoji}</div>
+        <div class="tx-info">
+          <div class="tx-purpose">${tx.purpose || 'No note'}</div>
+          <div class="tx-meta">
+            <span class="tx-source-badge badge-${tx.source}">${tx.source === 'bkash' ? '📱 bKash' : '💵 Cash'}</span>
+            <span>${tx.date}</span>
+          </div>
+        </div>
+        <div class="tx-amount amount-${tx.type}">${tx.type === 'income' ? '+' : '-'}৳${formatNum(tx.amount)}</div>
+        <button class="tx-delete" onclick="deleteTransaction(${tx.id})">✕</button>
+      </div>
+    `).join('');
+  }
+
+  function openModal(mode) {
+    currentMode = mode;
+    const overlay = document.getElementById('modal-overlay');
+    const formTx = document.getElementById('form-tx');
+    const formBal = document.getElementById('form-balance');
+    const title = document.getElementById('modal-title');
+
+    overlay.classList.add('active');
+
+    if (mode === 'balance') {
+      title.textContent = '⚙️ Set Balance';
+      formTx.style.display = 'none';
+      formBal.style.display = 'block';
+      document.getElementById('set-bkash').value = state.bkash || '';
+      document.getElementById('set-cash').value = state.cash || '';
+    } else {
+      formTx.style.display = 'block';
+      formBal.style.display = 'none';
+
+      if (mode === 'income') {
+        title.textContent = '💚 Add Income';
+        document.getElementById('submit-tx').className = 'submit-btn submit-income';
+        document.getElementById('submit-tx').textContent = 'Add Income';
+      } else {
+        title.textContent = '🔴 Add Expense';
+        document.getElementById('submit-tx').className = 'submit-btn submit-expense';
+        document.getElementById('submit-tx').textContent = 'Add Expense';
+      }
+
+      document.getElementById('tx-amount').value = '';
+      document.getElementById('tx-purpose').value = '';
+      selectedSource = 'bkash';
+      updateSourceUI();
+
+      const grid = document.getElementById('emoji-grid');
+      const list = EMOJIS[mode];
+      selectedEmoji = list[0];
+      grid.innerHTML = list.map((e, i) => `
+        <button class="emoji-btn ${i===0?'selected':''}" onclick="selectEmoji('${e}', this)">${e}</button>
+      `).join('');
+
+      setTimeout(() => document.getElementById('tx-amount').focus(), 300);
+    }
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('active');
+  }
+
+  function closeIfOutside(e) {
+    if (e.target === document.getElementById('modal-overlay')) closeModal();
+  }
+
+  function selectSource(src) {
+    selectedSource = src;
+    updateSourceUI();
+  }
+
+  function updateSourceUI() {
+    document.getElementById('src-bkash').className = 'source-btn' + (selectedSource === 'bkash' ? ' active-bkash' : '');
+    document.getElementById('src-cash').className = 'source-btn' + (selectedSource === 'cash' ? ' active-cash' : '');
+  }
+
+  function selectEmoji(emoji, btn) {
+    selectedEmoji = emoji;
+    document.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+  }
+
+  function submitTransaction() {
+    const amount = parseFloat(document.getElementById('tx-amount').value);
+    const purpose = document.getElementById('tx-purpose').value.trim();
+
+    if (!amount || amount <= 0) { showToast('Please enter a valid amount!'); return; }
+
+    const now = new Date();
+    const date = now.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+
+    const tx = {
+      id: state.nextId++,
+      type: currentMode,
+      amount,
+      purpose: purpose || (currentMode === 'income' ? 'Income' : 'Expense'),
+      source: selectedSource,
+      emoji: selectedEmoji,
+      date,
+      rawDate: now.toISOString()
+    };
+
+    state.transactions.push(tx);
+
+    if (currentMode === 'income') {
+      if (selectedSource === 'bkash') state.bkash += amount;
+      else state.cash += amount;
+    } else {
+      if (selectedSource === 'bkash') state.bkash -= amount;
+      else state.cash -= amount;
+    }
+
+    saveState();
+    render();
+    renderMonthly();
+    renderYearly();
+    closeModal();
+    showToast(currentMode === 'income' ? '✅ Income added!' : '✅ Expense recorded!');
+  }
+
+  function submitBalance() {
+    const bkash = parseFloat(document.getElementById('set-bkash').value) || 0;
+    const cash = parseFloat(document.getElementById('set-cash').value) || 0;
+    state.bkash = bkash;
+    state.cash = cash;
+    saveState();
+    render();
+    closeModal();
+    showToast('✅ Balance updated!');
+  }
+
+  function deleteTransaction(id) {
+    const tx = state.transactions.find(t => t.id === id);
+    if (!tx) return;
+
+    if (tx.type === 'income') {
+      if (tx.source === 'bkash') state.bkash -= tx.amount;
+      else state.cash -= tx.amount;
+    } else {
+      if (tx.source === 'bkash') state.bkash += tx.amount;
+      else state.cash += tx.amount;
+    }
+
+    state.transactions = state.transactions.filter(t => t.id !== id);
+    saveState();
+    render();
+    renderMonthly();
+    renderYearly();
+    showToast('🗑️ Transaction deleted');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // ---- REPORT LOGIC ----
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const MONTHS_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  let reportYear = new Date().getFullYear();
+  let barMode = 'expense';
+
+  function switchReportTab(tab) {
+    document.querySelectorAll('.report-tab').forEach((b,i) => {
+      b.classList.toggle('active', (tab==='monthly' && i===0)||(tab==='yearly' && i===1));
+    });
+    document.getElementById('panel-monthly').classList.toggle('active', tab==='monthly');
+    document.getElementById('panel-yearly').classList.toggle('active', tab==='yearly');
+    if (tab==='monthly') renderMonthly();
+    else renderYearly();
+  }
+
+  function changeYear(delta) {
+    reportYear += delta;
+    document.getElementById('report-year-label').textContent = reportYear;
+    renderMonthly();
+    renderYearly();
+  }
+
+  function getTxKey(tx) {
+    // store raw timestamp for proper grouping
+    return tx.rawDate || tx.date;
+  }
+
+  function getMonthData(year, month) {
+    return state.transactions.filter(tx => {
+      const d = tx.rawDate ? new Date(tx.rawDate) : parseDateStr(tx.date);
+      return d.getFullYear() === year && d.getMonth() === month;
+    });
+  }
+
+  function parseDateStr(str) {
+    // "07 Apr 2025" or similar
+    return new Date(str);
+  }
+
+  function renderMonthly() {
+    const grid = document.getElementById('month-grid');
+    const now = new Date();
+    grid.innerHTML = MONTHS.map((m, i) => {
+      const txs = getMonthData(reportYear, i);
+      const income = txs.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+      const expense = txs.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+      const net = income - expense;
+      const isCurrent = now.getFullYear()===reportYear && now.getMonth()===i;
+      const hasData = txs.length > 0;
+
+      return `<div class="month-card ${hasData?'has-data':''} ${isCurrent?'current-month':''}">
+        <div class="month-name">${MONTHS_FULL[i]} ${isCurrent?'<span style="font-size:9px;color:var(--accent);margin-left:4px;">● NOW</span>':''}</div>
+        ${hasData ? `
+        <div class="month-stats">
+          <div class="month-stat">
+            <span class="month-stat-label">Income</span>
+            <span class="month-stat-val stat-income">৳${formatNum(income)}</span>
+          </div>
+          <div class="month-stat">
+            <span class="month-stat-label">Expense</span>
+            <span class="month-stat-val stat-expense">৳${formatNum(expense)}</span>
+          </div>
+          <div class="month-stat" style="margin-top:4px;padding-top:4px;border-top:1px solid var(--border)">
+            <span class="month-stat-label" style="font-weight:600;">Net</span>
+            <span class="month-stat-val ${net>=0?'stat-net-pos':'stat-net-neg'}">${net>=0?'+':''}৳${formatNum(Math.abs(net))}</span>
+          </div>
+        </div>` : `<div class="month-empty">No data</div>`}
+      </div>`;
+    }).join('');
+  }
+
+  function setBarMode(mode) {
+    barMode = mode;
+    document.getElementById('btn-bar-expense').className = 'bar-toggle-btn' + (mode==='expense'?' active-expense':'');
+    document.getElementById('btn-bar-income').className = 'bar-toggle-btn' + (mode==='income'?' active-income':'');
+    renderYearly();
+  }
+
+  function renderYearly() {
+    // yearly totals for reportYear
+    const yearTxs = state.transactions.filter(tx => {
+      const d = tx.rawDate ? new Date(tx.rawDate) : parseDateStr(tx.date);
+      return d.getFullYear() === reportYear;
+    });
+
+    const yearIncome = yearTxs.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+    const yearExpense = yearTxs.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+    const yearNet = yearIncome - yearExpense;
+    const avgMonthly = yearExpense / 12;
+
+    // Count months with data
+    const monthsWithData = MONTHS.filter((_,i)=>getMonthData(reportYear,i).length>0).length || 1;
+    const realAvg = yearExpense / monthsWithData;
+
+    document.getElementById('yearly-summary').innerHTML = `
+      <div class="yearly-title">📊 ${reportYear} Overview</div>
+      <div class="yearly-row">
+        <span class="yearly-row-label">Total Income</span>
+        <span class="yearly-row-val stat-income">৳${formatNum(yearIncome)}</span>
+      </div>
+      <div class="yearly-row">
+        <span class="yearly-row-label">Total Expense</span>
+        <span class="yearly-row-val stat-expense">৳${formatNum(yearExpense)}</span>
+      </div>
+      <div class="yearly-row">
+        <span class="yearly-row-label">Net Savings</span>
+        <span class="yearly-row-val ${yearNet>=0?'stat-net-pos':'stat-net-neg'}">${yearNet>=0?'+':''}৳${formatNum(Math.abs(yearNet))}</span>
+      </div>
+      <div class="yearly-row">
+        <span class="yearly-row-label">Avg Monthly Expense</span>
+        <span class="yearly-row-val" style="color:var(--text2)">৳${formatNum(realAvg)}</span>
+      </div>
+      <div class="yearly-row">
+        <span class="yearly-row-label">Transactions</span>
+        <span class="yearly-row-val" style="color:var(--text2)">${yearTxs.length}</span>
+      </div>
+    `;
+
+    // Bar chart
+    const monthVals = MONTHS.map((_,i) => {
+      const txs = getMonthData(reportYear, i);
+      const income = txs.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+      const expense = txs.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+      return { income, expense };
+    });
+
+    const maxVal = Math.max(...monthVals.map(v => barMode==='expense'?v.expense:v.income), 1);
+
+    document.getElementById('yearly-bars').innerHTML = monthVals.map((v,i) => {
+      const val = barMode==='expense' ? v.expense : v.income;
+      const pct = Math.round((val / maxVal) * 100);
+      const colorClass = barMode==='expense' ? 'bar-fill-expense' : 'bar-fill-income';
+      return `<div class="bar-row">
+        <span class="bar-month-name">${MONTHS[i]}</span>
+        <div class="bar-track">
+          <div class="bar-fill ${colorClass}" style="width:${pct}%"></div>
+        </div>
+        <span class="bar-val">${val>0?'৳'+formatNum(val):'-'}</span>
+      </div>`;
+    }).join('');
+  }
+
+  // ---- END REPORT LOGIC ----
+
+  // Set current date
+  const now = new Date();
+  document.getElementById('current-date').textContent =
+    now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+  // Init
+  loadState();
+  reportYear = new Date().getFullYear();
+  document.getElementById('report-year-label').textContent = reportYear;
+  render();
+  renderMonthly();
+  renderYearly();
+</script>
+</body>
+</html>
